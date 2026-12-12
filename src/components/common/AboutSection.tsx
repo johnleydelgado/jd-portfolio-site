@@ -20,7 +20,7 @@ const skills = [
 ];
 
 const facts = [
-  { label: "Experience", value: "5+ years" },
+  { label: "Experience", value: "8+ years" },
   { label: "Nationality", value: "Filipino" },
   { label: "Works", value: "Remotely, worldwide" },
 ];

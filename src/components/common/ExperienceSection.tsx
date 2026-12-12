@@ -15,65 +15,98 @@ interface Experience {
   tags: string[];
 }
 
+// Taken from public/resume.pdf (December 2026). Keep the two in step when either changes.
 const experiences: Experience[] = [
   {
-    period: "Feb 2024 - Jul 2025",
+    period: "Aug 2025 – Present",
+    company: "Chowaco",
+    location: "Remote",
+    role: "Full-Stack Developer",
+    description: [
+      "AI Research Platform: Core developer on a Next.js platform with multi-model chat (Claude, GPT, Gemini), RAG over uploaded documents and generated Office files, on Google Cloud (Cloud Run, Cloud SQL, Terraform).",
+      "Grant Management Platform: Built program setup, application and review workflow features for state and local agencies with React, Express, Prisma and PostgreSQL on Azure.",
+      "Education Data System: Built features for a government student enrollment and funding system (React, Express, PostgreSQL) and fixed a production white-screen error.",
+      "Report Analytics Dashboard: Built a Next.js and Express dashboard with a staged document pipeline on Azure Blob Storage and Databricks SQL, plus an AI document extractor (OpenAI, OCR).",
+      "Xuan (xuan-stg.chowaco-dev.com): Contributed to a product management platform with task boards, messaging and activity feeds on React and Supabase.",
+    ],
+    tags: ["Next.js", "React", "Express", "PostgreSQL", "Google Cloud", "Azure", "Supabase"],
+  },
+  {
+    period: "2023 – Present",
+    company: "Freelance",
+    location: "Remote",
+    role: "Freelance Full-Stack and Mobile Developer",
+    description: [
+      "Church Giving Sync (SaaS): Built and maintain a React and Node.js product on Cloud Run that syncs donations between Planning Center, QuickBooks Online and Stripe; found and closed eight unauthenticated API routes in 2026.",
+      "Community Groups Mobile App: Core developer on an Expo and React Native app on Supabase (auth, row-level security) with chat and push notifications, covered by Maestro end-to-end tests.",
+      "Lead Intelligence Engine: Built a lead engine and SEO dashboard for an advisory firm (TypeScript, Prisma, Next.js) that scores leads with OpenAI; cut reply-classifier false opt-outs from 56 of 95 emails to 3.",
+      "Senior Accessibility Phone Platform: Developed the React and Supabase web configurator (Stripe, Twilio), worked on the Android app (Kotlin, Jetpack Compose, Firebase), and tightened server-side access checks.",
+      "Campaign and Print Studio: Built a multi-company campaign workspace in Laravel, Inertia and React with print-ready PDF generation and Playwright website-audit workers.",
+      "MDRecords V3: Contributed to the Laravel 11 multi-tenant rebuild of the MDRecords EHR (Livewire, PHPUnit, Larastan, Docker).",
+      "Other contract work: Production order and shipping management (EasyPost) for an order system on Next.js, NestJS and AWS, and scheduling and caption tools for a media agency's Next.js content platform.",
+    ],
+    tags: ["React", "Node.js", "React Native", "Expo", "Supabase", "Laravel", "Next.js"],
+  },
+  {
+    period: "Feb 2024 – Present",
     company: "Simple Cloudology",
     location: "Remote",
     role: "Mobile Developer",
-    description:
-      "Collaborated with cross-functional teams to conceptualize and launch high-performance mobile applications. Successfully increased app store ratings through UI/UX optimizations and streamlined development processes using agile methodologies. Maintained strict project budgets while integrating complex third-party APIs.",
-    tags: ["Agile", "API Integration", "Mobile Optimization", "Budget Management"],
+    description: [
+      "Developed Volanta App (volanta.app), a high-performance cross-platform mobile application for iOS and Android with seamless user experiences.",
+      "Built Project Cacti, a recipe and cooking app featuring offline access, creator content, and premium culinary experiences.",
+      "Developed ParkSpot, a smart parking lot finder app with search functionality, maps integration, and rating system.",
+      "Increased app store ratings through UI/UX optimizations and performance improvements.",
+      "Integrated complex third-party APIs including payment systems, maps, and real-time features.",
+      "Collaborated with cross-functional teams using Agile methodologies to deliver high-quality mobile applications.",
+    ],
+    tags: ["React Native", "iOS", "Android", "API Integration", "Agile"],
   },
   {
-    period: "Jan 2022 - Aug 2023",
+    period: "Jan 2022 – Dec 2024",
     company: "Indra Philippines, Inc",
     location: "Philippines",
     role: "Software Engineer",
     description: [
+      "Flight Booking Platform: Backend development for airline booking, checkout and add-on services in Go and Python on Google Cloud, integrated with the Navitaire reservation system, plus the Angular booking app.",
       "Enterprise Middleware Project: Backend development using Node.js, Airflow, Cloud Run, BigQuery, and Load Balancers.",
       "Crew Commission: Frontend development utilizing Firebase and React.js for seamless user interfaces.",
       "Corporate IT Portal: Full Stack development implementing Next.js and Prisma for robust internal tools.",
     ],
-    tags: ["Node.js", "React.js", "Next.js", "Google Cloud", "Python"],
+    tags: ["Go", "Python", "Node.js", "Angular", "React.js", "Next.js", "Google Cloud"],
   },
   {
-    period: "2016 - Apr 2022",
-    company: "CHINET",
-    location: "Makati City",
-    role: "Full Stack Developer",
-    description: [
-      "MDRecords: Full Stack development leveraging Laravel, jQuery, AWS, and Digital Ocean for scalable deployment.",
-      "Personalized Bible App: Mobile application development using Android Studio, Node.js backend, and optimized SQL/No-SQL database structures.",
-    ],
-    tags: ["Laravel", "AWS", "Android Studio", "SQL/No-SQL"],
-  },
-  {
-    period: "Jan 2021 - Nov 2021",
+    period: "Jan 2020 – Nov 2021",
     company: "Simple Cloudology",
     location: "Remote",
     role: "Lead Developer",
     description: [
-      "EHR: Spearheaded development using React.js, Expo, and React Native for electronic health records systems.",
-      "Mad Man Media: Led a team of 5 junior engineers in mobile development using Android Studio, ensuring code quality and timely delivery.",
+      "EHR System: Built offline and online electronic medical records app with e-prescription functionality using React Native and Expo.",
+      "Therapute: Created therapist scheduling app with Google Meet and Zoom integration for virtual sessions.",
+      "Mad Man Media: Led a team of 5 junior engineers in mobile development using Android Studio.",
+      "Conducted code reviews, enforced coding standards, and mentored junior developers.",
     ],
     tags: ["React Native", "Expo", "Android Studio", "Team Leadership"],
   },
   {
-    period: "Jan 2020 - Nov 2021",
-    company: "Simple Cloudology",
-    location: "Remote",
-    role: "Lead Developer",
-    description:
-      "Project Therapute: Designed and developed a comprehensive solution using React Native, Xcode, Android Studio, and Node.js. Focused on creating a scalable architecture for mobile health applications.",
-    tags: ["React Native", "Node.js", "Xcode"],
+    period: "Nov 2016 – Apr 2022",
+    company: "CHINET",
+    location: "Makati City",
+    role: "Full Stack Developer",
+    description: [
+      "MDRecords (mdrecords.org): Full Stack development of Electronic Health Records system using Laravel, jQuery, AWS, Digital Ocean.",
+      "Personalized Bible App: Mobile application development using Android Studio with Node.js backend.",
+      "Built mobile applications and websites using React.js, React Native, Spring Framework, and PostgreSQL.",
+    ],
+    tags: ["Laravel", "AWS", "Android Studio", "React.js", "PostgreSQL"],
   },
 ];
 
 /** "Project: what I did" with the project name set in bold. */
 function ProjectLine({ text }: { text: string }) {
   const colon = text.indexOf(":");
-  if (colon === -1) return <>{text}</>;
+  // Only a short lead-in counts as a project name; a colon deep in a sentence does not.
+  if (colon === -1 || colon > 48) return <>{text}</>;
   return (
     <>
       <strong className="font-semibold text-slate-100">{text.slice(0, colon + 1)}</strong>
@@ -126,7 +159,7 @@ export function ExperienceSection() {
     <section id="experience" className="border-t border-border bg-card py-24 lg:py-32">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <SectionHeading title="Experience">
-          Where I&apos;ve worked and what I built there, most recent first.
+          Where I&apos;ve worked and what I built there, current roles first.
         </SectionHeading>
 
         <div className="relative">
