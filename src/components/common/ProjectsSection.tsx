@@ -6,6 +6,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { GalleryModal } from "@/components/ui/gallery-modal";
+import { TiltCard } from "@/components/ui/tilt-card";
 import { ExternalLink, Globe, Smartphone, Images } from "lucide-react";
 
 interface GalleryImage {
@@ -153,9 +154,9 @@ export function ProjectsSection() {
         {/* Projects Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           {projects.map((project) => (
-            <div
+            <TiltCard
               key={project.title}
-              className={`group relative bg-secondary rounded-xl overflow-hidden border border-border hover:border-primary/50 transition-all duration-500 ${
+              className={`group relative bg-secondary rounded-xl overflow-hidden border border-border hover:border-primary/50 ${
                 project.gallery ? "cursor-pointer" : ""
               }`}
               onClick={
@@ -276,7 +277,7 @@ export function ProjectsSection() {
                   )}
                 </div>
               </div>
-            </div>
+            </TiltCard>
           ))}
         </div>
 
