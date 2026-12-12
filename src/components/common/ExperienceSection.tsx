@@ -1,15 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Calendar, MapPin, Download } from "lucide-react";
+import { useEffect, useRef } from "react";
+import { Download, MapPin } from "lucide-react";
+import { SectionHeading } from "@/components/common/SectionHeading";
 
 interface Experience {
   period: string;
   company: string;
   location: string;
   role: string;
+  /** A paragraph, or a list of "Project: what I did" lines. */
   description: string | string[];
   tags: string[];
 }
@@ -69,107 +70,136 @@ const experiences: Experience[] = [
   },
 ];
 
-export function ExperienceSection() {
+/** "Project: what I did" with the project name set in bold. */
+function ProjectLine({ text }: { text: string }) {
+  const colon = text.indexOf(":");
+  if (colon === -1) return <>{text}</>;
   return (
-    <section id="experience" className="bg-background py-20 lg:py-32">
-      <div className="max-w-7xl mx-auto px-6">
-        {/* Header */}
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-16 border-b border-border pb-6">
-          <div className="max-w-2xl">
-            <h4 className="text-sm uppercase tracking-[0.2em] text-gray-400 mb-2">
-              Resume
-            </h4>
-            <p className="text-lg md:text-xl text-gray-400 font-light leading-relaxed">
-              A timeline of my professional career, showcasing my roles and
-              contributions in software development across various industries.
-            </p>
+    <>
+      <strong className="font-semibold text-slate-100">{text.slice(0, colon + 1)}</strong>
+      {text.slice(colon + 1)}
+    </>
+  );
+}
+
+export function ExperienceSection() {
+  const listRef = useRef<HTMLOListElement>(null);
+
+  // The rail fills, and each job's marker lights up, as the list scrolls past the middle of the window.
+  useEffect(() => {
+    const list = listRef.current;
+    if (!list) return;
+    const entries = Array.from(list.querySelectorAll<HTMLElement>(".timeline-entry"));
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (reducedMotion) {
+      entries.forEach((entry) => (entry.dataset.reached = "true"));
+      return;
+    }
+
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const line = window.innerHeight * 0.62;
+      const rect = list.getBoundingClientRect();
+      const fill = Math.min(1, Math.max(0, (line - rect.top) / rect.height));
+      list.parentElement?.style.setProperty("--fill", fill.toFixed(4));
+      entries.forEach((entry) => {
+        entry.dataset.reached = String(entry.getBoundingClientRect().top + 14 < line);
+      });
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      cancelAnimationFrame(frame);
+    };
+  }, []);
+
+  return (
+    <section id="experience" className="border-t border-border bg-card py-24 lg:py-32">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <SectionHeading title="Experience">
+          Where I&apos;ve worked and what I built there, most recent first.
+        </SectionHeading>
+
+        <div className="relative">
+          {/* Rail: a faint track with a brighter fill that follows the scroll */}
+          <div className="absolute bottom-0 left-[5px] top-2 w-px bg-border lg:left-[calc(25%+5px)]" aria-hidden>
+            <div className="timeline-fill h-full w-px bg-gradient-to-b from-sky via-sky to-ember" />
           </div>
-          <h2 className="mt-6 md:mt-0 text-5xl md:text-7xl font-display font-bold uppercase text-white opacity-90 tracking-tight">
-            Experience
-          </h2>
-        </div>
 
-        {/* Timeline */}
-        <div className="space-y-0">
-          {experiences.map((exp, index) => (
-            <div
-              key={index}
-              className="group relative border-b border-border py-12 transition-all duration-300 hover:bg-secondary/40 rounded-lg px-4 -mx-4"
+          <ol ref={listRef}>
+          {experiences.map((exp) => (
+            <li
+              key={`${exp.company}-${exp.period}`}
+              className="timeline-entry relative grid grid-cols-1 gap-x-10 gap-y-3 pb-16 pl-9 last:pb-0 lg:grid-cols-4 lg:pl-0"
             >
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-                {/* Date */}
-                <div className="lg:col-span-3">
-                  <div className="flex items-center space-x-2 text-gray-400">
-                    <Calendar className="w-4 h-4 opacity-70" />
-                    <span className="font-display text-lg tracking-wide uppercase font-medium">
-                      {exp.period}
-                    </span>
-                  </div>
-                </div>
+              <span
+                className="timeline-node absolute left-0 top-2 h-[11px] w-[11px] rounded-full border border-slate-500 bg-card lg:left-1/4"
+                aria-hidden
+              />
 
-                {/* Company */}
-                <div className="lg:col-span-3">
-                  <h3 className="font-display text-2xl font-bold uppercase text-white mb-1 group-hover:text-indigo-400 transition-colors">
-                    {exp.company}
-                  </h3>
-                  <p className="text-sm text-gray-400 flex items-center gap-1">
-                    <MapPin className="w-3.5 h-3.5" />
+              <p className="font-display text-lg font-medium tracking-wide text-slate-300 lg:pr-10 lg:text-right">
+                {exp.period}
+              </p>
+
+              <div className="lg:col-span-3 lg:pl-12">
+                <h3 className="font-display text-2xl font-bold text-white">{exp.role}</h3>
+                <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-slate-300">
+                  <span className="font-semibold">{exp.company}</span>
+                  <span className="flex items-center gap-1 text-sm text-muted-foreground">
+                    <MapPin className="h-3.5 w-3.5" aria-hidden />
                     {exp.location}
+                  </span>
+                </p>
+
+                {Array.isArray(exp.description) ? (
+                  <ul className="mt-5 max-w-3xl list-disc space-y-2 pl-5 leading-relaxed text-slate-300 marker:text-slate-600">
+                    {exp.description.map((item) => (
+                      <li key={item}>
+                        <ProjectLine text={item} />
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="mt-5 max-w-3xl leading-relaxed text-slate-300">
+                    <ProjectLine text={exp.description} />
                   </p>
-                </div>
+                )}
 
-                {/* Role & Description */}
-                <div className="lg:col-span-6">
-                  <div className="flex flex-col h-full">
-                    <div className="mb-4">
-                      <h4 className="text-xl font-display font-medium text-gray-100 mb-3">
-                        {exp.role}
-                      </h4>
-                      {Array.isArray(exp.description) ? (
-                        <ul className="list-disc list-outside pl-4 space-y-2 text-gray-400 text-sm md:text-base font-light">
-                          {exp.description.map((item, i) => (
-                            <li key={i} dangerouslySetInnerHTML={{ __html: item.replace(/^([^:]+:)/, '<strong>$1</strong>') }} />
-                          ))}
-                        </ul>
-                      ) : (
-                        <p className="text-gray-400 leading-relaxed text-sm md:text-base font-light">
-                          {exp.description}
-                        </p>
-                      )}
-                    </div>
-
-                    {/* Tags */}
-                    <div className="mt-auto pt-4 flex flex-wrap gap-2">
-                      {exp.tags.map((tag) => (
-                        <Badge
-                          key={tag}
-                          variant="outline"
-                          className="px-3 py-1 text-xs font-mono rounded-full border-gray-700 text-gray-300 bg-white/5"
-                        >
-                          {tag}
-                        </Badge>
-                      ))}
-                    </div>
-                  </div>
-                </div>
+                <ul className="mt-5 flex flex-wrap gap-2" aria-label="Skills used">
+                  {exp.tags.map((tag) => (
+                    <li
+                      key={tag}
+                      className="rounded-full border border-border bg-white/[0.03] px-3 py-1 text-xs text-slate-300"
+                    >
+                      {tag}
+                    </li>
+                  ))}
+                </ul>
               </div>
-            </div>
+            </li>
           ))}
+          </ol>
         </div>
 
-        {/* Footer */}
-        <div className="mt-20 pt-10 border-t border-border text-center md:text-left flex flex-col md:flex-row justify-between items-center">
-          <p className="text-gray-400 font-light mb-4 md:mb-0">
-            Detailed project history available upon request.
-          </p>
-          <Link href="/resume.pdf" target="_blank" download>
-            <Button
-              variant="default"
-              className="bg-white text-gray-900 hover:bg-gray-200 transition-colors shadow-sm"
-            >
-              Download Full Resume
-              <Download className="ml-2 w-4 h-4" />
-            </Button>
+        <div className="mt-20 flex flex-col items-start justify-between gap-5 border-t border-border pt-10 sm:flex-row sm:items-center">
+          <p className="text-slate-300">Detailed project history is available on request.</p>
+          <Link
+            href="/resume.pdf"
+            target="_blank"
+            download
+            className="inline-flex items-center gap-2 rounded-full bg-white px-7 py-3 font-display font-medium tracking-wide text-black transition-colors duration-300 hover:bg-gray-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+          >
+            <Download className="h-4 w-4" aria-hidden />
+            Download full résumé
           </Link>
         </div>
       </div>

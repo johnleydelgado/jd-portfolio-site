@@ -4,15 +4,39 @@ import Image from "next/image";
 import { useEffect, useRef, type RefObject } from "react";
 
 interface HeroBackdropProps {
-  /** The hero section; the cursor is tracked across all of it. */
+  /** The element the cursor is tracked across. */
   containerRef: RefObject<HTMLElement | null>;
+  /** Image shown by default. */
+  base?: string;
+  /** Image shown inside the cursor spotlight. */
+  reveal?: string;
+  /** Load the base image early (use for the first screen only). */
+  priority?: boolean;
+  /**
+   * "hero" darkens the left for the headline and fades out at the bottom.
+   * "closing" darkens evenly and fades in from the section above.
+   */
+  variant?: "hero" | "closing";
 }
 
 /**
- * Full-bleed hero backdrop. A soft spotlight follows the cursor and shows the
- * blueprint version of the same scene underneath the rendered one.
+ * Full-bleed backdrop. A soft spotlight follows the cursor and shows the
+ * second version of the same scene underneath the first one.
+ * Set the CSS variable --zoom on a parent to push in on the scene.
  */
-export function HeroBackdrop({ containerRef }: HeroBackdropProps) {
+const zoomStyle = {
+  transform: "scale(var(--zoom, 1))",
+  transformOrigin: "72% 56%",
+  willChange: "transform",
+} as const;
+
+export function HeroBackdrop({
+  containerRef,
+  base = "/hero/backdrop.webp",
+  reveal = "/hero/backdrop-blueprint.webp",
+  priority = false,
+  variant = "hero",
+}: HeroBackdropProps) {
   const revealRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -69,29 +93,39 @@ export function HeroBackdrop({ containerRef }: HeroBackdropProps) {
   return (
     <div className="absolute inset-0 -z-10" aria-hidden>
       <Image
-        src="/hero/backdrop.webp"
+        src={base}
         alt=""
         fill
-        priority
+        priority={priority}
         sizes="100vw"
         className="object-cover object-[70%_58%] lg:object-[50%_58%]"
+        style={zoomStyle}
       />
 
       {/* Scrim that keeps the copy readable */}
-      <div className="absolute inset-0 bg-[#060814]/45 lg:bg-transparent lg:bg-gradient-to-r lg:from-[#060814]/90 lg:via-[#060814]/45 lg:to-transparent" />
+      {variant === "hero" ? (
+        <div className="absolute inset-0 bg-[#060814]/45 lg:bg-transparent lg:bg-gradient-to-r lg:from-[#060814]/90 lg:via-[#060814]/45 lg:to-transparent" />
+      ) : (
+        <div className="absolute inset-0 bg-[#060814]/55" />
+      )}
 
       <div ref={revealRef} className="hero-reveal absolute inset-0">
         <Image
-          src="/hero/backdrop-blueprint.webp"
+          src={reveal}
           alt=""
           fill
           sizes="100vw"
           className="object-cover object-[70%_58%] lg:object-[50%_58%]"
+          style={zoomStyle}
         />
       </div>
 
-      {/* Blend into the page below */}
-      <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-background to-transparent" />
+      {/* Blend into the neighbouring section */}
+      {variant === "hero" ? (
+        <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-background to-transparent" />
+      ) : (
+        <div className="absolute inset-x-0 top-0 h-48 bg-gradient-to-b from-background to-transparent" />
+      )}
     </div>
   );
 }

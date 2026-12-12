@@ -1,79 +1,61 @@
-"use client";
-
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { SectionHeading } from "@/components/common/SectionHeading";
 
 const skills = [
   {
-    title: "Mobile Development",
-    description: "React Native, Flutter, iOS (Swift), Android (Kotlin), Expo, Mobile UI/UX Principles.",
+    title: "Mobile development",
+    items: ["React Native", "Flutter", "iOS (Swift)", "Android (Kotlin)", "Expo", "Mobile UI/UX principles"],
   },
   {
-    title: "Front-End Web",
-    description: "HTML5, CSS3, React.js, Next.js, TypeScript, Tailwind CSS, Bootstrap, Material UI.",
+    title: "Front-end web",
+    items: ["HTML5", "CSS3", "React.js", "Next.js", "TypeScript", "Tailwind CSS", "Bootstrap", "Material UI"],
   },
   {
-    title: "Back-End & Cloud",
-    description: "Node.js, Express, Python, Django, PostgreSQL, MongoDB, Firebase, AWS, Docker.",
+    title: "Back end and cloud",
+    items: ["Node.js", "Express", "Python", "Django", "PostgreSQL", "MongoDB", "Firebase", "AWS", "Docker"],
   },
   {
-    title: "Tools & Workflow",
-    description: "Git, GitHub/GitLab, Jira, Figma, Agile/Scrum, CI/CD pipelines, Unit Testing.",
+    title: "Tools and workflow",
+    items: ["Git", "GitHub/GitLab", "Jira", "Figma", "Agile/Scrum", "CI/CD pipelines", "Unit testing"],
   },
 ];
 
-const personalInfo = [
-  { label: "Name", value: "Johnley Mark D. Delgado" },
+const facts = [
+  { label: "Experience", value: "5+ years" },
   { label: "Nationality", value: "Filipino" },
-  { label: "Experience", value: "5+ Years" },
+  { label: "Works", value: "Remotely, worldwide" },
 ];
 
 export function AboutSection() {
   return (
-    <section id="about" className="bg-card py-16 border-t border-border">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-12">
-          {/* About Text */}
-          <div className="lg:col-span-1 space-y-4">
-            <h2 className="font-display text-3xl font-bold uppercase tracking-wide text-white">
-              About
-            </h2>
-            <div className="h-1 w-12 bg-primary" />
-            <p className="text-gray-400 text-sm leading-relaxed text-justify">
-              Hello! I&apos;m Johnley Mark, a versatile Mobile & Full-stack Developer. I specialize in building high-performance mobile applications and robust web solutions. I am committed to continuous learning and delivering top-tier digital products.
-            </p>
+    <section id="about" className="border-t border-border bg-background py-24 lg:py-32">
+      <div className="mx-auto grid max-w-7xl grid-cols-1 gap-x-16 gap-y-12 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
+        <div className="lg:col-span-5">
+          <SectionHeading title="About" />
 
-            {/* Personal Info */}
-            <div className="grid grid-cols-2 gap-y-2 text-sm mt-4">
-              {personalInfo.map((info) => (
-                <div key={info.label} className="contents">
-                  <span className="text-gray-500 font-bold">{info.label} :</span>
-                  <span className="text-gray-200">{info.value}</span>
-                </div>
-              ))}
-            </div>
-          </div>
+          <p className="-mt-6 text-xl leading-relaxed text-slate-200">
+            I&apos;m Johnley Mark, a mobile and full-stack developer. I specialize in
+            high-performance mobile apps and the web systems behind them, and I keep
+            learning so each product ships better than the last.
+          </p>
 
-          {/* Skills Grid */}
-          <div className="lg:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-6">
-            {skills.map((skill) => (
-              <Card
-                key={skill.title}
-                className="bg-secondary border-border hover:border-primary transition-colors duration-300"
-              >
-                <CardHeader className="pb-3">
-                  <CardTitle className="font-display font-bold text-lg text-white">
-                    {skill.title}
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-xs text-gray-400 leading-relaxed font-mono">
-                    {skill.description}
-                  </p>
-                </CardContent>
-              </Card>
+          <dl className="mt-10 grid grid-cols-3 gap-6 border-t border-border pt-8">
+            {facts.map((fact) => (
+              <div key={fact.label}>
+                <dt className="text-sm text-muted-foreground">{fact.label}</dt>
+                <dd className="mt-1 font-display text-xl font-medium text-white">{fact.value}</dd>
+              </div>
             ))}
-          </div>
+          </dl>
         </div>
+
+        <dl className="grid grid-cols-1 gap-x-12 sm:grid-cols-2 lg:col-span-7 lg:pt-3">
+          {skills.map((skill) => (
+            <div key={skill.title} className="border-t border-border py-7">
+              <dt className="font-display text-xl font-medium text-white">{skill.title}</dt>
+              <dd className="mt-3 leading-relaxed text-slate-300">{skill.items.join(", ")}</dd>
+            </div>
+          ))}
+        </dl>
       </div>
     </section>
   );
