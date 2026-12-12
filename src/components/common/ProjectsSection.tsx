@@ -3,11 +3,10 @@
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { GalleryModal } from "@/components/ui/gallery-modal";
 import { TiltCard } from "@/components/ui/tilt-card";
-import { ExternalLink, Globe, Smartphone, Images } from "lucide-react";
+import { ExternalLink, Github, Images } from "lucide-react";
+import { SectionHeading } from "@/components/common/SectionHeading";
 
 interface GalleryImage {
   src: string;
@@ -23,6 +22,8 @@ interface Project {
   tags: string[];
   featured?: boolean;
   gallery?: GalleryImage[];
+  /** Up to three screens for the card: phones for a mobile app, the first one in a browser frame for web. */
+  preview?: string[];
 }
 
 const projects: Project[] = [
@@ -54,6 +55,11 @@ const projects: Project[] = [
     image: "/projects/cacti/splash-screen.png",
     tags: ["React Native", "Mobile", "iOS", "Android", "UI/UX"],
     featured: true,
+    preview: [
+      "/projects/cacti/recipe-detail.png",
+      "/projects/cacti/home-feed.png",
+      "/projects/cacti/cooking-mode.png",
+    ],
     gallery: [
       { src: "/projects/cacti/splash-screen.png", title: "Splash Screen" },
       { src: "/projects/cacti/sign-in.png", title: "Sign In / Create Account" },
@@ -75,6 +81,11 @@ const projects: Project[] = [
     image: "/projects/parkspot/parking-list.png",
     tags: ["React Native", "Mobile", "iOS", "Android", "Maps"],
     featured: true,
+    preview: [
+      "/projects/parkspot/search-parking.png",
+      "/projects/parkspot/parking-list.png",
+      "/projects/parkspot/parking-details-1.png",
+    ],
     gallery: [
       { src: "/projects/parkspot/parking-list.png", title: "Parking Lot List" },
       { src: "/projects/parkspot/search-parking.png", title: "Search Parking" },
@@ -93,6 +104,7 @@ const projects: Project[] = [
     image: "/projects/xuan/product-hq.png",
     tags: ["React", "TypeScript", "Web App", "Product Management", "Full Stack"],
     featured: true,
+    preview: ["/projects/xuan/product-hq.png"],
     gallery: [
       { src: "/projects/xuan/login.png", title: "Login Page" },
       { src: "/projects/xuan/signup.png", title: "Sign Up Page" },
@@ -109,6 +121,73 @@ const projects: Project[] = [
   },
 ];
 
+/** Three phones in a shallow 3D fan; the middle one sits forward. */
+function PhoneFan({ shots, title }: { shots: string[]; title: string }) {
+  return (
+    <div className="device-fan flex h-full items-end justify-center pt-8">
+      {shots.slice(0, 3).map((src, i) => (
+        <div
+          key={src}
+          className={`relative aspect-[9/19] overflow-hidden rounded-[1.15rem] border-[3px] border-[#2b3154] bg-black shadow-[0_18px_40px_rgb(0_0_0/0.55)] ${
+            i === 1 ? "z-10 h-[108%] translate-y-[14%]" : "h-[92%] translate-y-[14%]"
+          }`}
+        >
+          <Image
+            src={src}
+            alt={i === 1 ? `${title} app screen` : ""}
+            fill
+            sizes="180px"
+            className="object-cover object-top"
+          />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** A web app screenshot in a simple browser window. */
+function BrowserFrame({ src, title }: { src: string; title: string }) {
+  return (
+    <div className="flex h-full items-end justify-center px-8 pt-10">
+      <div className="w-full max-w-md translate-y-3 overflow-hidden rounded-t-lg border border-b-0 border-[#2b3154] bg-[#0d1124] shadow-[0_18px_40px_rgb(0_0_0/0.55)]">
+        <div className="flex items-center gap-1.5 border-b border-[#2b3154] px-3 py-2" aria-hidden>
+          <span className="h-2 w-2 rounded-full bg-slate-600" />
+          <span className="h-2 w-2 rounded-full bg-slate-600" />
+          <span className="h-2 w-2 rounded-full bg-slate-600" />
+        </div>
+        <div className="relative aspect-[16/9]">
+          <Image
+            src={src}
+            alt={`${title} web app screen`}
+            fill
+            sizes="(min-width: 1024px) 448px, 90vw"
+            className="object-cover object-top"
+          />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** Shown when a project has no screenshots yet: its name over a blueprint grid. */
+function BlueprintPlaceholder({ title }: { title: string }) {
+  return (
+    <div className="relative flex h-full items-center justify-center">
+      <div className="blueprint-grid absolute inset-0" aria-hidden />
+      <span
+        className="relative font-display text-6xl font-bold uppercase tracking-tight text-transparent sm:text-7xl"
+        style={{ WebkitTextStroke: "1px rgb(156 192 255 / 0.55)" }}
+        aria-hidden
+      >
+        {title}
+      </span>
+    </div>
+  );
+}
+
+const outlineButton =
+  "inline-flex flex-1 items-center justify-center gap-2 rounded-full border border-white/25 px-5 py-2.5 text-sm font-medium text-white transition-colors duration-300 hover:border-white hover:bg-white hover:text-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white";
+
 export function ProjectsSection() {
   const [galleryOpen, setGalleryOpen] = useState(false);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
@@ -121,158 +200,83 @@ export function ProjectsSection() {
   };
 
   const handleNext = () => {
-    setCurrentImageIndex((prev) =>
-      prev === activeGallery.length - 1 ? 0 : prev + 1
-    );
+    setCurrentImageIndex((prev) => (prev === activeGallery.length - 1 ? 0 : prev + 1));
   };
 
   const handlePrevious = () => {
-    setCurrentImageIndex((prev) =>
-      prev === 0 ? activeGallery.length - 1 : prev - 1
-    );
+    setCurrentImageIndex((prev) => (prev === 0 ? activeGallery.length - 1 : prev - 1));
   };
 
   return (
-    <section id="projects" className="bg-card py-20 lg:py-32 border-t border-border">
-      <div className="max-w-7xl mx-auto px-6">
-        {/* Header */}
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-16 border-b border-border pb-6">
-          <div className="max-w-2xl">
-            <h4 className="text-sm uppercase tracking-[0.2em] text-gray-400 mb-2">
-              Portfolio
-            </h4>
-            <p className="text-lg md:text-xl text-gray-400 font-light leading-relaxed">
-              A showcase of my work, featuring web applications and mobile apps
-              that I&apos;ve built and contributed to.
-            </p>
-          </div>
-          <h2 className="mt-6 md:mt-0 text-5xl md:text-7xl font-display font-bold uppercase text-white opacity-90 tracking-tight">
-            Projects
-          </h2>
-        </div>
+    <section id="projects" className="border-t border-border bg-background py-24 lg:py-32">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <SectionHeading title="Projects">
+          Web and mobile apps I built or helped build. Open a gallery to see every screen.
+        </SectionHeading>
 
-        {/* Projects Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
           {projects.map((project) => (
             <TiltCard
               key={project.title}
-              className={`group relative bg-secondary rounded-xl overflow-hidden border border-border hover:border-primary/50 ${
-                project.gallery ? "cursor-pointer" : ""
-              }`}
-              onClick={
-                project.gallery ? () => openGallery(project.gallery!) : undefined
-              }
+              className="group relative flex flex-col overflow-hidden rounded-2xl border border-border bg-card hover:border-sky/40"
             >
-              {/* Project Image */}
-              <div className="relative h-64 overflow-hidden bg-gradient-to-br from-gray-800 to-gray-900">
-                {project.gallery ? (
-                  <Image
-                    src={project.image}
-                    alt={project.title}
-                    fill
-                    className="object-contain object-center p-4"
-                  />
-                ) : (
-                  <div className="absolute inset-0 flex items-center justify-center">
-                    {project.type === "web" ? (
-                      <Globe className="w-20 h-20 text-gray-700" />
-                    ) : (
-                      <Smartphone className="w-20 h-20 text-gray-700" />
-                    )}
-                  </div>
-                )}
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
-
-                {/* Type Badge */}
-                <div className="absolute top-4 left-4">
-                  <Badge
-                    variant="outline"
-                    className="bg-black/50 backdrop-blur-sm border-gray-700 text-white uppercase text-xs tracking-wider"
-                  >
-                    {project.type === "web" ? "Web App" : "Mobile App"}
-                  </Badge>
+              {/* Preview: device mockups over a dusk gradient */}
+              <div className="relative h-72 overflow-hidden bg-gradient-to-b from-[#161c40] via-[#10142a] to-[#0a0d1c]">
+                <div
+                  className="absolute inset-x-0 bottom-0 h-24 bg-[radial-gradient(60%_100%_at_50%_100%,rgb(255_165_82/0.22),transparent)]"
+                  aria-hidden
+                />
+                <div className="relative h-full">
+                  {project.preview && project.type === "mobile" && (
+                    <PhoneFan shots={project.preview} title={project.title} />
+                  )}
+                  {project.preview && project.type === "web" && (
+                    <BrowserFrame src={project.preview[0]} title={project.title} />
+                  )}
+                  {!project.preview && <BlueprintPlaceholder title={project.title} />}
                 </div>
-
-                {/* Gallery indicator */}
-                {project.gallery && (
-                  <div className="absolute top-4 right-4">
-                    <Badge
-                      variant="outline"
-                      className="bg-black/50 backdrop-blur-sm border-gray-700 text-white text-xs tracking-wider flex items-center gap-1"
-                    >
-                      <Images className="w-3 h-3" />
-                      {project.gallery.length}
-                    </Badge>
-                  </div>
-                )}
-
-                {/* Hover Overlay */}
-                <div className="absolute inset-0 bg-primary/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
               </div>
 
-              {/* Project Info */}
-              <div className="p-6">
-                <div className="flex items-start justify-between mb-3">
-                  <h3 className="font-display text-2xl font-bold text-white group-hover:text-primary transition-colors">
-                    {project.title}
-                  </h3>
-                  {project.url && (
-                    <Link
-                      href={project.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-gray-400 hover:text-white transition-colors"
-                      onClick={(e) => e.stopPropagation()}
-                    >
-                      <ExternalLink className="w-5 h-5" />
-                    </Link>
-                  )}
-                </div>
-
-                <p className="text-gray-400 text-sm leading-relaxed mb-4 font-light">
-                  {project.description}
+              <div className="flex flex-1 flex-col p-6 sm:p-7">
+                <p className="text-sm text-muted-foreground">
+                  {project.type === "web" ? "Web app" : "Mobile app"}
+                  {project.gallery && `, ${project.gallery.length} screens`}
                 </p>
+                <h3 className="mt-1 font-display text-3xl font-bold text-white">{project.title}</h3>
 
-                {/* Tags */}
-                <div className="flex flex-wrap gap-2 mb-6">
+                <p className="mt-3 leading-relaxed text-slate-300">{project.description}</p>
+
+                <ul className="mt-5 flex flex-wrap gap-2" aria-label="Built with">
                   {project.tags.map((tag) => (
-                    <Badge
+                    <li
                       key={tag}
-                      variant="outline"
-                      className="px-2 py-0.5 text-xs font-mono rounded border-gray-700 text-gray-400 bg-white/5"
+                      className="rounded-full border border-border bg-white/[0.03] px-3 py-1 text-xs text-slate-300"
                     >
                       {tag}
-                    </Badge>
+                    </li>
                   ))}
-                </div>
+                </ul>
 
-                {/* CTA */}
-                <div className={`flex gap-3 ${project.gallery && project.url ? "flex-col sm:flex-row" : ""}`}>
+                <div className="mt-auto flex flex-col gap-3 pt-7 sm:flex-row">
                   {project.gallery && (
-                    <Button
-                      variant="outline"
-                      className={`${project.url ? "flex-1" : "w-full"} border-gray-700 text-white hover:bg-white hover:text-black transition-all duration-300`}
+                    <button
+                      type="button"
+                      className={outlineButton}
                       onClick={() => openGallery(project.gallery!)}
                     >
-                      View Gallery
-                      <Images className="w-4 h-4 ml-2" />
-                    </Button>
+                      <Images className="h-4 w-4" aria-hidden />
+                      View gallery
+                    </button>
                   )}
                   {project.url && (
                     <Link
                       href={project.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      onClick={(e) => e.stopPropagation()}
-                      className={project.gallery ? "flex-1" : "w-full"}
+                      className={outlineButton}
                     >
-                      <Button
-                        variant="outline"
-                        className="w-full border-gray-700 text-white hover:bg-white hover:text-black transition-all duration-300"
-                      >
-                        View Project
-                        <ExternalLink className="w-4 h-4 ml-2" />
-                      </Button>
+                      <ExternalLink className="h-4 w-4" aria-hidden />
+                      Open live site
                     </Link>
                   )}
                 </div>
@@ -281,34 +285,20 @@ export function ProjectsSection() {
           ))}
         </div>
 
-        {/* GitHub CTA */}
-        <div className="mt-16 pt-10 border-t border-border text-center">
-          <p className="text-gray-400 font-light mb-6">
-            Explore more of my work and open-source contributions
-          </p>
+        <div className="mt-20 flex flex-col items-start justify-between gap-5 border-t border-border pt-10 sm:flex-row sm:items-center">
+          <p className="text-slate-300">More of my work and open-source contributions are on GitHub.</p>
           <Link
             href="https://github.com/johnleydelgado"
             target="_blank"
             rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 rounded-full bg-white px-7 py-3 font-display font-medium tracking-wide text-black transition-colors duration-300 hover:bg-gray-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
           >
-            <Button
-              variant="default"
-              className="bg-white text-gray-900 hover:bg-gray-200 transition-colors shadow-sm"
-            >
-              <svg
-                className="w-5 h-5 mr-2"
-                viewBox="0 0 24 24"
-                fill="currentColor"
-              >
-                <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z" />
-              </svg>
-              View GitHub Profile
-            </Button>
+            <Github className="h-4 w-4" aria-hidden />
+            View GitHub profile
           </Link>
         </div>
       </div>
 
-      {/* Gallery Modal */}
       <GalleryModal
         images={activeGallery}
         currentIndex={currentImageIndex}
